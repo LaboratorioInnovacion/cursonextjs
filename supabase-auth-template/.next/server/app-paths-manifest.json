@@ -1,0 +1,6 @@
+{
+  "/auth/login/page": "app/auth/login/page.js",
+  "/notes/page": "app/notes/page.js",
+  "/page": "app/page.js",
+  "/protected/page": "app/protected/page.js"
+}

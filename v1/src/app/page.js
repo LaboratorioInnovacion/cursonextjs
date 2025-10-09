@@ -1,163 +1,318 @@
-// import { createServerSupabase } from "@/lib/supabaseServer";
-import { createServerSupabase } from "../../lib/supabaseServer";
-import { PrismaClient } from "@prisma/client";
-import { revalidatePath } from "next/cache";
+'use client';
 
-const prisma = new PrismaClient();
+import { useEffect, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import AuthForm from '../components/AuthForm';
+import Header from '../components/Header';
+import TaskForm from '../components/TaskForm';
+import TaskCard from '../components/TaskCard';
+import TaskFilters from '../components/TaskFilters';
 
-export default async function Home() {
-  const supabase = createServerSupabase();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) return <RedirectToLogin />;
-
-  const tasks = await prisma.task.findMany({
-    where: { owner: { email: user.email } },
-    include: { assignedTo: true },
-    orderBy: { createdAt: "desc" },
+export default function Home() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
+  const [filters, setFilters] = useState({
+    search: '',
+    status: 'all',
+    priority: 'all',
+    assignment: 'all',
+    sortBy: 'createdAt'
   });
 
-  async function addTask(formData) {
-    "use server";
-    const supabase = createServerSupabase();
-    const { data: { user } } = await supabase.auth.getUser();
-    const title = formData.get("title");
-    const db = new PrismaClient();
-    await db.task.create({
-      data: { title, owner: { connect: { email: user.email } } },
+  useEffect(() => {
+    checkUser();
+    
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchTasks();
+        fetchUsers();
+      } else {
+        setTasks([]);
+        setAllUsers([]);
+      }
     });
-    revalidatePath("/");
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchTasks();
+    }
+  }, [filters, user]);
+
+  const checkUser = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+      if (user) {
+        await fetchTasks();
+        await fetchUsers();
+      }
+    } catch (error) {
+      console.error('Error checking user:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getAuthHeaders = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session?.access_token}`
+    };
+  };
+
+  const fetchTasks = async () => {
+    try {
+      const headers = await getAuthHeaders();
+      const queryParams = new URLSearchParams(filters);
+      const response = await fetch(`/api/tasks?${queryParams}`, { headers });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setTasks(data.tasks || []);
+      } else {
+        console.error('Failed to fetch tasks');
+      }
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/users', { headers });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setAllUsers(data.users || []);
+      }
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
+
+  const handleSignIn = async (email) => {
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        alert('¡Revisa tu email! Te hemos enviado un enlace mágico para iniciar sesión.');
+      } else {
+        throw new Error(data.error || 'Error al enviar el enlace');
+      }
+    } catch (error) {
+      console.error('Error signing in:', error);
+      alert('Error al enviar el enlace: ' + error.message);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      setTasks([]);
+      setAllUsers([]);
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
+  };
+
+  const handleCreateTask = async (taskData) => {
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/tasks', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(taskData),
+      });
+
+      if (response.ok) {
+        await fetchTasks(); // Refresh tasks
+      } else {
+        const data = await response.json();
+        throw new Error(data.error || 'Error creating task');
+      }
+    } catch (error) {
+      console.error('Error creating task:', error);
+      alert('Error al crear la tarea: ' + error.message);
+    }
+  };
+
+  const handleToggleComplete = async (taskId) => {
+    try {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const headers = await getAuthHeaders();
+      const response = await fetch(`/api/tasks/${taskId}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ completed: !task.completed }),
+      });
+
+      if (response.ok) {
+        await fetchTasks(); // Refresh tasks
+      } else {
+        throw new Error('Failed to update task');
+      }
+    } catch (error) {
+      console.error('Error toggling task:', error);
+      alert('Error al actualizar la tarea');
+    }
+  };
+
+  const handleDeleteTask = async (taskId) => {
+    if (!confirm('¿Estás seguro de que quieres eliminar esta tarea?')) {
+      return;
+    }
+
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch(`/api/tasks/${taskId}`, {
+        method: 'DELETE',
+        headers,
+      });
+
+      if (response.ok) {
+        await fetchTasks(); // Refresh tasks
+      } else {
+        throw new Error('Failed to delete task');
+      }
+    } catch (error) {
+      console.error('Error deleting task:', error);
+      alert('Error al eliminar la tarea');
+    }
+  };
+
+  const handleAddUser = async (taskId, email) => {
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch(`/api/tasks/${taskId}/users`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email }),
+      });
+
+      if (response.ok) {
+        await fetchTasks(); // Refresh tasks
+        await fetchUsers(); // Refresh users in case a new one was created
+      } else {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to add user');
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
+      alert('Error al agregar usuario: ' + error.message);
+    }
+  };
+
+  const handleRemoveUser = async (taskId, userId) => {
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch(`/api/tasks/${taskId}/users?userId=${userId}`, {
+        method: 'DELETE',
+        headers,
+      });
+
+      if (response.ok) {
+        await fetchTasks(); // Refresh tasks
+      } else {
+        throw new Error('Failed to remove user');
+      }
+    } catch (error) {
+      console.error('Error removing user:', error);
+      alert('Error al remover usuario');
+    }
+  };
+
+  const getTasksStats = () => {
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = tasks.filter(task => !task.completed).length;
+    const overdue = tasks.filter(task => 
+      !task.completed && 
+      task.dueDate && 
+      new Date(task.dueDate) < new Date()
+    ).length;
+
+    return { completed, pending, overdue };
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      </div>
+    );
   }
 
+  if (!user) {
+    return <AuthForm onSignIn={handleSignIn} loading={loading} />;
+  }
+
+  const tasksStats = getTasksStats();
+
   return (
-    <div className="max-w-lg mx-auto py-10">
-      <h1 className="text-xl mb-4">Hola {user.email}</h1>
-
-      <form action={addTask} className="flex mb-4">
-        <input name="title" placeholder="Nueva tarea" className="border p-2 flex-1" />
-        <button className="bg-green-600 text-white px-4 ml-2">Agregar</button>
-      </form>
-
-      <ul>
-        {tasks.map((t) => (
-          <li key={t.id} className="border-b py-2 flex justify-between">
-            <span>{t.title}</span>
-            {t.assignedTo && <small>{t.assignedTo.email}</small>}
-          </li>
-        ))}
-      </ul>
+    <div className="min-h-screen bg-gray-50">
+      <Header 
+        user={user} 
+        onSignOut={handleSignOut} 
+        tasksStats={tasksStats}
+      />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="space-y-6">
+          <TaskForm 
+            onCreateTask={handleCreateTask}
+            users={allUsers}
+          />
+          
+          <TaskFilters 
+            filters={filters}
+            onFiltersChange={setFilters}
+            tasksCount={tasks.length}
+          />
+          
+          {tasks.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-gray-500 text-lg">
+                {filters.search || filters.status !== 'all' || filters.priority !== 'all' || filters.assignment !== 'all'
+                  ? 'No se encontraron tareas con los filtros seleccionados'
+                  : 'No tienes tareas aún. ¡Crea tu primera tarea!'
+                }
+              </div>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {tasks.map((task) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onToggleComplete={handleToggleComplete}
+                  onDeleteTask={handleDeleteTask}
+                  onAddUser={handleAddUser}
+                  onRemoveUser={handleRemoveUser}
+                  currentUserId={user.id}
+                  allUsers={allUsers}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   );
 }
-
-function RedirectToLogin() {
-  return (
-    <div className="flex items-center justify-center h-screen">
-      <a href="/login" className="text-blue-600 underline">Ir al login</a>
-    </div>
-  );
-}
-
-// import Image from "next/image";
-
-// export default function Home() {
-//   return (
-//     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-//       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-//         <Image
-//           className="dark:invert"
-//           src="/next.svg"
-//           alt="Next.js logo"
-//           width={180}
-//           height={38}
-//           priority
-//         />
-//         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-//           <li className="mb-2 tracking-[-.01em]">
-//             Get started by editing{" "}
-//             <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-//               src/app/page.js
-//             </code>
-//             .
-//           </li>
-//           <li className="tracking-[-.01em]">
-//             Save and see your changes instantly.
-//           </li>
-//         </ol>
-
-//         <div className="flex gap-4 items-center flex-col sm:flex-row">
-//           <a
-//             className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-//             href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             <Image
-//               className="dark:invert"
-//               src="/vercel.svg"
-//               alt="Vercel logomark"
-//               width={20}
-//               height={20}
-//             />
-//             Deploy now
-//           </a>
-//           <a
-//             className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-//             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//           >
-//             Read our docs
-//           </a>
-//         </div>
-//       </main>
-//       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-//         <a
-//           className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-//           href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//           target="_blank"
-//           rel="noopener noreferrer"
-//         >
-//           <Image
-//             aria-hidden
-//             src="/file.svg"
-//             alt="File icon"
-//             width={16}
-//             height={16}
-//           />
-//           Learn
-//         </a>
-//         <a
-//           className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-//           href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//           target="_blank"
-//           rel="noopener noreferrer"
-//         >
-//           <Image
-//             aria-hidden
-//             src="/window.svg"
-//             alt="Window icon"
-//             width={16}
-//             height={16}
-//           />
-//           Examples
-//         </a>
-//         <a
-//           className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-//           href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-//           target="_blank"
-//           rel="noopener noreferrer"
-//         >
-//           <Image
-//             aria-hidden
-//             src="/globe.svg"
-//             alt="Globe icon"
-//             width={16}
-//             height={16}
-//           />
-//           Go to nextjs.org →
-//         </a>
-//       </footer>
-//     </div>
-//   );
-// }

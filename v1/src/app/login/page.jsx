@@ -1,36 +1,77 @@
-"use client";
-import { supabase } from "@/lib/supabaseClient";
-import { useState } from "react";
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { supabase } from '../../../lib/supabase';
+import AuthForm from '../../components/AuthForm';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const error = searchParams.get('error');
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    await supabase.auth.signInWithOtp({ email });
-    setSent(true);
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  const checkUser = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        router.push('/');
+        return;
+      }
+    } catch (error) {
+      console.error('Error checking user:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const handleSignIn = async (email) => {
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        alert('¡Revisa tu email! Te hemos enviado un enlace mágico para iniciar sesión.');
+      } else {
+        throw new Error(data.error || 'Error al enviar el enlace');
+      }
+    } catch (error) {
+      console.error('Error signing in:', error);
+      alert('Error al enviar el enlace: ' + error.message);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      {sent ? (
-        <p>📧 Te enviamos un Magic Link a {email}</p>
-      ) : (
-        <form onSubmit={handleLogin} className="space-y-4">
-          <h1 className="text-2xl">Iniciar sesión</h1>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="tu@email.com"
-            className="border p-2 w-64"
-          />
-          <button className="bg-blue-600 text-white p-2 w-full">
-            Enviar Magic Link
-          </button>
-        </form>
+    <div>
+      {error && (
+        <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+          <div className="flex">
+            <div className="ml-3">
+              <p className="text-sm text-red-700">
+                Error de autenticación. Por favor, intenta de nuevo.
+              </p>
+            </div>
+          </div>
+        </div>
       )}
+      <AuthForm onSignIn={handleSignIn} loading={loading} />
     </div>
   );
 }

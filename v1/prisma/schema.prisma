@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -14,22 +13,49 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model User {
-  id       String   @id @default(cuid())
-  email    String   @unique
-  name     String?
-  tasks    Task[]   @relation("UserTasks")
-  assigned Task[]   @relation("AssignedTasks")
+  id        String     @id @default(uuid())
+  email     String     @unique
+  name      String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  tasks     TaskUser[]
+  createdTasks Task[]   @relation("TaskCreator")
+
+  @@map("users")
 }
 
 model Task {
-  id          String   @id @default(cuid())
+  id          String     @id @default(uuid())
   title       String
-  completed   Boolean  @default(false)
-  owner       User     @relation("UserTasks", fields: [ownerId], references: [id])
-  ownerId     String
-  assignedTo  User?    @relation("AssignedTasks", fields: [assignedToId], references: [id])
-  assignedToId String?
-  createdAt   DateTime @default(now())
+  description String?
+  completed   Boolean    @default(false)
+  priority    Priority   @default(MEDIUM)
+  dueDate     DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  creatorId   String
+  creator     User       @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  assignees   TaskUser[]
+
+  @@map("tasks")
+}
+
+model TaskUser {
+  id         String   @id @default(uuid())
+  taskId     String
+  userId     String
+  assignedAt DateTime @default(now())
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@map("task_users")
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
 }
