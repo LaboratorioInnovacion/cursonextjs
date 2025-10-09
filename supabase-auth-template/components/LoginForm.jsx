@@ -1,22 +1,15 @@
 "use client";
 
-import { cn } from "../lib/utils";
 import { createClient } from "../lib/supabase/client";
 import { Button } from "./ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function LoginForm({ className, ...props }) {
+export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
@@ -45,7 +38,7 @@ export function LoginForm({ className, ...props }) {
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Iniciar Sesión</CardTitle>
@@ -55,8 +48,8 @@ export function LoginForm({ className, ...props }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
@@ -67,16 +60,8 @@ export function LoginForm({ className, ...props }) {
                   required
                 />
               </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline"
-                  >
-                    ¿Olvidaste tu contraseña?
-                  </Link>
-                </div>
+              <div>
+                <Label htmlFor="password">Contraseña</Label>
                 <Input
                   id="password"
                   type="password"
@@ -86,17 +71,24 @@ export function LoginForm({ className, ...props }) {
                 />
               </div>
               {error && (
-                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <div style={{
+                  fontSize: '0.875rem',
+                  color: '#dc2626',
+                  backgroundColor: '#fef2f2',
+                  padding: '0.75rem',
+                  borderRadius: '0.375rem',
+                  border: '1px solid #fecaca'
+                }}>
                   {error}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading}>
                 {isLoading ? "Iniciando sesión..." : "Iniciar Sesión"}
               </Button>
             </div>
-            <div className="mt-4 text-center text-sm">
+            <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.875rem' }}>
               ¿No tienes una cuenta?{" "}
-              <Link href="/auth/sign-up" className="underline">
+              <Link href="/auth/sign-up" style={{ textDecoration: 'underline' }}>
                 Regístrate
               </Link>
             </div>

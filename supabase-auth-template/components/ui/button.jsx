@@ -1,35 +1,55 @@
 import React from "react";
-import { cn } from "../../lib/utils";
 
-const Button = React.forwardRef(({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
-  const Comp = asChild ? React.Fragment : "button";
-  
-  const baseStyles = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-  
-  const variants = {
-    default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-    destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-    outline: "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-    secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-    ghost: "hover:bg-accent hover:text-accent-foreground",
-    link: "text-primary underline-offset-4 hover:underline",
+const Button = React.forwardRef(({ className = "", variant = "default", size = "default", children, ...props }, ref) => {
+  const baseStyle = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0.5rem 1rem',
+    borderRadius: '0.375rem',
+    fontSize: '0.875rem',
+    fontWeight: '500',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
   };
-  
+
+  const variants = {
+    default: {
+      backgroundColor: '#3b82f6',
+      color: 'white',
+    },
+    outline: {
+      backgroundColor: 'transparent',
+      color: '#374151',
+      border: '1px solid #d1d5db',
+    },
+  };
+
   const sizes = {
-    default: "h-9 px-4 py-2",
-    sm: "h-8 rounded-md px-3 text-xs",
-    lg: "h-10 rounded-md px-8",
-    icon: "h-9 w-9",
+    default: { padding: '0.5rem 1rem' },
+    sm: { padding: '0.25rem 0.75rem', fontSize: '0.75rem' },
+    lg: { padding: '0.75rem 2rem' },
+  };
+
+  const style = {
+    ...baseStyle,
+    ...variants[variant],
+    ...sizes[size],
   };
 
   return (
-    <Comp
-      className={cn(baseStyles, variants[variant], sizes[size], className)}
+    <button
       ref={ref}
+      style={style}
+      className={className}
       {...props}
-    />
+    >
+      {children}
+    </button>
   );
 });
+
 Button.displayName = "Button";
 
 export { Button };

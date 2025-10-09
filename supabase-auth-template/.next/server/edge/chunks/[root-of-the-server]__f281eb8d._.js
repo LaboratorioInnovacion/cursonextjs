@@ -14,18 +14,15 @@ module.exports = mod;
 "[project]/lib/utils.js [middleware-edge] (ecmascript)", ((__turbopack_context__) => {
 "use strict";
 
+// Función simple para combinar clases CSS
 __turbopack_context__.s([
     "cn",
     ()=>cn,
     "hasEnvVars",
     ()=>hasEnvVars
 ]);
-var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$clsx$2f$dist$2f$clsx$2e$mjs__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/clsx/dist/clsx.mjs [middleware-edge] (ecmascript)");
-var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$tailwind$2d$merge$2f$dist$2f$bundle$2d$mjs$2e$mjs__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/tailwind-merge/dist/bundle-mjs.mjs [middleware-edge] (ecmascript)");
-;
-;
-function cn(...inputs) {
-    return (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$tailwind$2d$merge$2f$dist$2f$bundle$2d$mjs$2e$mjs__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__["twMerge"])((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$clsx$2f$dist$2f$clsx$2e$mjs__$5b$middleware$2d$edge$5d$__$28$ecmascript$29$__["clsx"])(inputs));
+function cn(...classes) {
+    return classes.filter(Boolean).join(' ');
 }
 const hasEnvVars = ("TURBOPACK compile-time value", "https://jyrxcgdsjjzrecrygzqf.supabase.co") && ("TURBOPACK compile-time value", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5cnhjZ2Rzamp6cmVjcnlnenFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4MTAyNjMsImV4cCI6MjA3NDM4NjI2M30.fq4LnajimaroD8wEJWmlxCgg0zLdzxAk031GOcFCrCU");
 }),

@@ -1,19 +1,29 @@
 import React from "react";
-import { cn } from "../../lib/utils";
 
-const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+const Input = React.forwardRef(({ className = "", type = "text", ...props }, ref) => {
+  const style = {
+    width: '100%',
+    padding: '0.5rem 0.75rem',
+    border: '1px solid #d1d5db',
+    borderRadius: '0.375rem',
+    fontSize: '0.875rem',
+    outline: 'none',
+    transition: 'border-color 0.2s',
+  };
+
   return (
     <input
       type={type}
-      className={cn(
-        "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
+      style={style}
+      className={className}
       ref={ref}
+      onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
+      onBlur={(e) => e.target.style.borderColor = '#d1d5db'}
       {...props}
     />
   );
 });
+
 Input.displayName = "Input";
 
 export { Input };

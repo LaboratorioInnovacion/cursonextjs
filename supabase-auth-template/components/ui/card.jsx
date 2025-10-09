@@ -1,57 +1,92 @@
 import React from "react";
-import { cn } from "../../lib/utils";
 
-const Card = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-xl border bg-card text-card-foreground shadow",
-      className
-    )}
-    {...props}
-  />
-));
+const Card = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    border: '1px solid #e5e7eb',
+    borderRadius: '0.75rem',
+    backgroundColor: 'white',
+    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
+  };
+
+  return (
+    <div ref={ref} style={style} className={className} {...props}>
+      {children}
+    </div>
+  );
+});
+
+const CardHeader = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    padding: '1.5rem',
+    paddingBottom: '0',
+  };
+
+  return (
+    <div ref={ref} style={style} className={className} {...props}>
+      {children}
+    </div>
+  );
+});
+
+const CardTitle = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    fontSize: '1.5rem',
+    fontWeight: '600',
+    marginBottom: '0.5rem',
+  };
+
+  return (
+    <h3 ref={ref} style={style} className={className} {...props}>
+      {children}
+    </h3>
+  );
+});
+
+const CardDescription = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    fontSize: '0.875rem',
+    color: '#6b7280',
+  };
+
+  return (
+    <p ref={ref} style={style} className={className} {...props}>
+      {children}
+    </p>
+  );
+});
+
+const CardContent = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    padding: '1.5rem',
+  };
+
+  return (
+    <div ref={ref} style={style} className={className} {...props}>
+      {children}
+    </div>
+  );
+});
+
+const CardFooter = React.forwardRef(({ className = "", children, ...props }, ref) => {
+  const style = {
+    padding: '1.5rem',
+    paddingTop: '0',
+    display: 'flex',
+    alignItems: 'center',
+  };
+
+  return (
+    <div ref={ref} style={style} className={className} {...props}>
+      {children}
+    </div>
+  );
+});
+
 Card.displayName = "Card";
-
-const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
-    {...props}
-  />
-));
 CardHeader.displayName = "CardHeader";
-
-const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn("font-semibold leading-none tracking-tight", className)}
-    {...props}
-  />
-));
 CardTitle.displayName = "CardTitle";
-
-const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <p
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-  />
-));
 CardDescription.displayName = "CardDescription";
-
-const CardContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
-));
 CardContent.displayName = "CardContent";
-
-const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn("flex items-center p-6 pt-0", className)}
-    {...props}
-  />
-));
 CardFooter.displayName = "CardFooter";
 
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };

@@ -1,8 +1,6 @@
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs) {
-  return twMerge(clsx(inputs));
+// Función simple para combinar clases CSS
+export function cn(...classes) {
+  return classes.filter(Boolean).join(' ');
 }
 
 // Verificar si las variables de entorno están configuradas

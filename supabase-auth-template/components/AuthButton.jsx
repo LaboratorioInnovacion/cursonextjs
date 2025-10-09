@@ -5,24 +5,22 @@ import { LogoutButton } from "./LogoutButton";
 
 export async function AuthButton() {
   const supabase = await createClient();
-
-  // También puedes usar getUser() que será más lento.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
   return user ? (
-    <div className="flex items-center gap-4">
-      ¡Hola, {user.email}!
+    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <span>¡Hola, {user.email}!</span>
       <LogoutButton />
     </div>
   ) : (
-    <div className="flex gap-2">
-      <Button asChild size="sm" variant="outline">
-        <Link href="/auth/login">Iniciar Sesión</Link>
-      </Button>
-      <Button asChild size="sm" variant="default">
-        <Link href="/auth/sign-up">Registrarse</Link>
-      </Button>
+    <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <Link href="/auth/login">
+        <Button variant="outline" size="sm">Iniciar Sesión</Button>
+      </Link>
+      <Link href="/auth/sign-up">
+        <Button size="sm">Registrarse</Button>
+      </Link>
     </div>
   );
 }

@@ -1,22 +1,15 @@
 "use client";
 
-import { cn } from "../lib/utils";
 import { createClient } from "../lib/supabase/client";
 import { Button } from "./ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function SignUpForm({ className, ...props }) {
+export function SignUpForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -54,7 +47,7 @@ export function SignUpForm({ className, ...props }) {
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Crear Cuenta</CardTitle>
@@ -64,8 +57,8 @@ export function SignUpForm({ className, ...props }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignUp}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
                 <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
@@ -76,7 +69,7 @@ export function SignUpForm({ className, ...props }) {
                   required
                 />
               </div>
-              <div className="grid gap-2">
+              <div>
                 <Label htmlFor="password">Contraseña</Label>
                 <Input
                   id="password"
@@ -86,7 +79,7 @@ export function SignUpForm({ className, ...props }) {
                   required
                 />
               </div>
-              <div className="grid gap-2">
+              <div>
                 <Label htmlFor="repeatPassword">Repetir Contraseña</Label>
                 <Input
                   id="repeatPassword"
@@ -97,17 +90,24 @@ export function SignUpForm({ className, ...props }) {
                 />
               </div>
               {error && (
-                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <div style={{
+                  fontSize: '0.875rem',
+                  color: '#dc2626',
+                  backgroundColor: '#fef2f2',
+                  padding: '0.75rem',
+                  borderRadius: '0.375rem',
+                  border: '1px solid #fecaca'
+                }}>
                   {error}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" disabled={isLoading}>
                 {isLoading ? "Creando cuenta..." : "Crear Cuenta"}
               </Button>
             </div>
-            <div className="mt-4 text-center text-sm">
+            <div style={{ marginTop: '1rem', textAlign: 'center', fontSize: '0.875rem' }}>
               ¿Ya tienes una cuenta?{" "}
-              <Link href="/auth/login" className="underline">
+              <Link href="/auth/login" style={{ textDecoration: 'underline' }}>
                 Inicia Sesión
               </Link>
             </div>
