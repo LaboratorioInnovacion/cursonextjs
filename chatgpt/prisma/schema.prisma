@@ -15,21 +15,37 @@ datasource db {
 }
 
 
+
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  todos     Todo[]
-  createdAt DateTime @default(now())
+  id      String   @id @default(uuid())
+  name    String
+  email   String   @unique
+  todos   Todo[]   @relation("UserTodos")
 }
 
 model Todo {
-  id        String   @id @default(uuid())
-  title     String
-  completed Boolean  @default(false)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid())
+  title       String
+  completed   Boolean  @default(false)
+  assignedTo  User[]   @relation("UserTodos")
+  createdAt   DateTime @default(now())
 }
+
+// model User {
+//   id        String   @id @default(uuid())
+//   email     String   @unique
+//   todos     Todo[]
+//   createdAt DateTime @default(now())
+// }
+
+// model Todo {
+//   id        String   @id @default(uuid())
+//   title     String
+//   completed Boolean  @default(false)
+//   userId    String
+//   user      User     @relation(fields: [userId], references: [id])
+//   createdAt DateTime @default(now())
+// }
 // model User {
 //   id        String  @id @default(cuid())
 //   email     String  @unique

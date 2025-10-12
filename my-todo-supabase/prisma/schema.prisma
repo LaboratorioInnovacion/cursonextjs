@@ -1,0 +1,35 @@
+// 🔧 CONFIGURACIÓN DEL GENERADOR PRISMA
+// Genera el cliente de Prisma para JavaScript/TypeScript
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 🗄️ CONFIGURACIÓN DE LA BASE DE DATOS
+// Conecta a PostgreSQL usando variable de entorno
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")  // Variable de entorno con la URL de conexión
+}
+
+// 👤 MODELO DE USUARIO
+// Representa los usuarios autenticados via Supabase
+model User {
+  id        String   @id                        // 🆔 ID único de Supabase (UUID)
+  email     String   @unique                    // 📧 Email único para login
+  name      String?                             // 👤 Nombre opcional del usuario
+  tasks     Task[]                              // 📋 Tareas del usuario (1:N)
+  createdAt DateTime @default(now())            // 📅 Fecha de creación automática
+}
+
+// 📋 MODELO DE TAREA
+// Representa las tareas del sistema - cada tarea pertenece a un solo usuario
+model Task {
+  id          Int      @id @default(autoincrement()) // 🆔 ID autoincremental
+  title       String                                 // 📝 Título de la tarea (requerido)
+  description String?                                // 📄 Descripción opcional
+  completed   Boolean  @default(false)               // ✅ Estado completado (false por defecto)
+  userId      String                                 // 👤 ID del usuario propietario (FK -> User.id)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade) // 🔗 Relación con usuario
+  createdAt   DateTime @default(now())               // 📅 Fecha de creación automática
+  updatedAt   DateTime @updatedAt                    // 🔄 Fecha de actualización automática
+}
